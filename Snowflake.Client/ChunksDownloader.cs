@@ -112,8 +112,10 @@ namespace Snowflake.Client
 
                 using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
                 {
-                    var concatStream = BuildDeserializableStream(stream);
-                    return await JsonSerializer.DeserializeAsync<List<List<string>>>(concatStream, cancellationToken: ct).ConfigureAwait(false);
+                    using (var concatStream = BuildDeserializableStream(stream))
+                    {
+                        return await JsonSerializer.DeserializeAsync<List<List<string>>>(concatStream, cancellationToken: ct).ConfigureAwait(false);
+                    }
                 }
             }
         }

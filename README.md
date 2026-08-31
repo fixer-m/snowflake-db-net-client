@@ -133,6 +133,17 @@ var snowflakeClient = new SnowflakeClient("user", "password", "account", "region
 snowflakeClient.SetHttpClient(httpClient);
 ```
 
+### Client disposal and socket exhaustion
+`SnowflakeClient` keeps an internal `HttpClient` and re-uses its connection pool for all requests. If you create a new client instance for each operation (for example, inside a web request handler) and don't dispose of it, the underlying sockets are not released and you may eventually run into socket exhaustion (e.g. `System.IO.IOException` / `SocketException`).
+
+To avoid this, create the client once and re-use it for all your operations, and dispose of it when you're done:
+```csharp
+using (var snowflakeClient = new SnowflakeClient("user", "password", "account", "region"))
+{
+    var employees = await snowflakeClient.QueryAsync<Employee>("SELECT * FROM MASTER.PUBLIC.EMPLOYEES;");
+}
+```
+
 ### Release notes
 
 0.4.4

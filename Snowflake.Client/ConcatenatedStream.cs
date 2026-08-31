@@ -10,6 +10,7 @@ namespace Snowflake.Client
     internal class ConcatenatedStream : Stream
     {
         private readonly Queue<Stream> _streams;
+        private bool _disposed;
 
         public ConcatenatedStream(IEnumerable<Stream> streams)
         {
@@ -24,6 +25,9 @@ namespace Snowflake.Client
 
         public override int Read(byte[] buffer, int offset, int count)
         {
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(ConcatenatedStream));
+
             if (_streams.Count == 0)
                 return 0;
 
@@ -39,6 +43,21 @@ namespace Snowflake.Client
         public override void Flush()
         {
             throw new NotImplementedException();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _disposed = true;
+
+                while (_streams.Count > 0)
+                {
+                    _streams.Dequeue().Dispose();
+                }
+            }
+
+            base.Dispose(disposing);
         }
 
         public override long Length => throw new NotImplementedException();
